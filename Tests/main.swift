@@ -39,6 +39,23 @@ do {
     check(d.blocked == 0, "nothing blocked")
 }
 
+// A duplicate keyDown with no keyUp in between (wireless resend) is dropped.
+do {
+    var d = Debouncer(thresholdMs: 40)
+    check(d.keyDown(16, at: 0), "first press passes")
+    check(!d.keyDown(16, at: 120 * ms), "resent press while key is down is dropped")
+    check(d.keyUp(16, at: 200 * ms), "the single release passes")
+    check(d.blocked == 1, "blocked counter")
+    check(d.keyDown(16, at: 400 * ms), "next real press passes")
+}
+
+// A lost keyUp does not block the key for good.
+do {
+    var d = Debouncer(thresholdMs: 40)
+    _ = d.keyDown(16, at: 0)
+    check(d.keyDown(16, at: 700 * ms), "press after the window passes even without a keyUp")
+}
+
 // Deliberate double tap of the same key passes.
 do {
     var d = Debouncer(thresholdMs: 40)
